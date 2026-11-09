@@ -1,9 +1,12 @@
 include _mixins
 +main(color, mode, 'back')
   +kanjikana(grammar, suffix)
+  +field('target')
   +field('picture')
   +title('meaning')
   +heading('furigana')
   +field('kana')
-  +fields('notes', 'target', 'strokes', 'details')
-  +audio
+  +fields('notes', 'strokes', 'details')
+  .audio
+    +span('context')
+    +span('speech')

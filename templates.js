@@ -108,7 +108,7 @@ function to_mean_say_html() {
     {note: 'KunYomi', grammar: jukugo, color: 'violet'},
   ].map(card => Object.assign(card, {mode: 'mean-say', suffix: "言う"}));
 
-  let compiledTemplate = write_html(cards, 'mean-write.front.pug', 'mean-say.Front');
+  let compiledTemplate = write_html(cards, 'mean-say.front.pug', 'mean-say.Front');
   write_html(cards, 'mean-say.back.pug', 'mean-say.Back');
 
   return compiledTemplate(cards[0])
