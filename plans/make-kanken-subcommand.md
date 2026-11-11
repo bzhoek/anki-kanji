@@ -68,3 +68,21 @@ Import `kanji-data/漢検漢字辞典漢字.csv` (from the `kanji-data` submodul
 ## Workflow
 
 New branch, one commit per step (parser + tests, command, Makefile), then a PR.
+
+## Result
+
+Implemented on `kanken-import`, and all checks pass:
+
+| Check | Result |
+|---|---|
+| Rows | 6,787 |
+| Main entries (親字) | 5,637 |
+| Main entries in 10–8級 | 440 |
+| 城 | 7級 |
+| Lookup by kanji | uses the `kanken_kanji` index |
+| Second run | still 6,787 rows |
+
+Differences from the plan:
+
+- **Tests** are in a new file, `kanken.test.js`. `lib.test.js` already crashes in `has_kanji`, and it calls `target_word` against the live Anki collection.
+- **474 rows have level `配当外`** (outside every Kanken level), which the plan did not list. They get `rank: null`.
