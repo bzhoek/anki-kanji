@@ -777,15 +777,7 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
   let unicode = kanji.charCodeAt(0)
   kanjidb.get("SELECT info FROM kanji WHERE json_extract(info, '$.kanji')=?", [kanji], function (err, row) {
     let json = JSON.parse(row.info)
-    let tags = []
-    if (json.jlpt > 0) {
-      tags.push(`jlpt${json.jlpt}`)
-    }
-    if (json.grade > 0) {
-      tags.push(`g${json.grade}`)
-    }
-
-    colorize(unicode, style_color).then(async (svg) => {
+    kanken_tags(kanji).then(tags => colorize(unicode, style_color).then(async (svg) => {
       let parts = extract_parts_from_kanji(unicode).join('')
       let add = {
         "note": {
@@ -827,9 +819,21 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
         delete add.note.fields.strokes
         console.log("added", add)
       }
-    })
+    }))
   })
 }
+
+// A kanji can have several dictionary entries (old forms, variants, a 1級 main entry for a merged character like 芸);
+// prefer a main entry (親字) and, among those, the level where the kanji is first tested.
+const kanken_tags = (kanji) => new Promise((resolve, reject) => {
+  kanjidb.get(
+    `SELECT json_extract(info, '$.level') AS level FROM kanken
+     WHERE json_extract(info, '$.kanji')=? AND json_extract(info, '$.rank') IS NOT NULL
+     ORDER BY json_extract(info, '$.form') <> '親字', json_extract(info, '$.rank') DESC
+     LIMIT 1`,
+    [kanji],
+    (err, row) => err ? reject(err) : resolve(row ? [`漢検${row.level}`] : []))
+})
 
 const is_kanji = (char) => char >= '一' && char <= '龘'
 const is_hiragana = (char) => char >= 'ぁ' && char <= 'わ' // 0x3041 to 0x308F
