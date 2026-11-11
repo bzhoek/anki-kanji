@@ -3,7 +3,7 @@ const fs = require("fs");
 const sqlite3 = require('sqlite3').verbose();
 const Encoding = require('encoding-japanese');
 const sax = require("sax");
-const {parse_kanjidic} = require('./lib')
+const {parse_kanjidic, parse_kanken} = require('./lib')
 
 let cli = new Command()
 cli.name('make')
@@ -52,6 +52,28 @@ cli.command('kanji')
         insert.run(JSON.stringify(parse_kanjidic(line)));
       });
     insert.finalize();
+  })
+
+cli.command('kanken')
+  .argument('[csv]', 'Kanken CSV', 'kanji-data/漢検漢字辞典漢字.csv')
+  .argument('[sqlite]', 'SQLite file', 'japanese.sqlite')
+  .description('Import Kanken kanji dictionary CSV to kanken table')
+  .action((csv, sqlite) => {
+    const rows = parse_kanken(fs.readFileSync(csv, 'utf8'))
+    let db = new sqlite3.Database(sqlite)
+    db.serialize(() => {
+      db.run('pragma synchronous = normal;');
+      db.run('pragma journal_mode = wal;');
+      db.run('DROP TABLE IF EXISTS kanken');
+      db.run('CREATE TABLE kanken (info JSON)');
+      db.run('BEGIN');
+      let insert = db.prepare('INSERT INTO kanken VALUES(json(?))');
+      rows.forEach(row => insert.run(JSON.stringify(row)));
+      insert.finalize();
+      db.run("CREATE INDEX kanken_kanji ON kanken(json_extract(info, '$.kanji'))");
+      db.run('COMMIT', () => console.log(`Imported ${rows.length} rows into ${sqlite}`));
+    });
+    db.close();
   })
 
 cli.command('dict')
