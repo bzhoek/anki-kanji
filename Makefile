@@ -23,5 +23,13 @@ download/$(jmdict):
 		wget -O download/$(jmdict).gz http://ftp.edrdg.org/pub/Nihongo/$(jmdict).gz
 		gunzip download/$(jmdict).gz
 
+kanken: kanji-data/漢検漢字辞典漢字.csv
+		node make.js kanken
+
+kanji-data/漢検漢字辞典漢字.csv:
+		git submodule update --init kanji-data
+
 clean:
 		rm japanese.sqlite*
+
+.PHONY: kanken clean
