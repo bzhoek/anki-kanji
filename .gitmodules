@@ -1,3 +1,6 @@
 [submodule "kanjivg"]
 	path = kanjivg
 	url = https://github.com/KanjiVG/kanjivg
+[submodule "kanji-data"]
+	path = kanji-data
+	url = https://github.com/mimneko/kanji-data
