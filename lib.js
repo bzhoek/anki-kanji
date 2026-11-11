@@ -997,6 +997,49 @@ const parse_kanjidic = (line) => {
     console.error(line.length, error);
   }
 }
+const KANKEN_COLUMNS = 11;
+
+const kanken_rank = (level) => {
+  // 配当外 kanji belong to no Kanken level.
+  if (!level.endsWith('級')) {
+    return null
+  }
+  // Old forms are listed as "1/準1級"; rank them by the easier of the two levels.
+  const ranks = level.replace('級', '').split('/').map(part =>
+    part.startsWith('準') ? parseInt(part.substring(1)) + 0.5 : parseInt(part))
+  return Math.max(...ranks)
+}
+
+const parse_kanken = (text) => {
+  const empty_to_null = value => value === '' ? null : value
+  return text
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)
+    .slice(1)
+    .filter(line => line.length > 0)
+    .map(line => {
+      const fields = line.split(',')
+      if (fields.length !== KANKEN_COLUMNS) {
+        throw new Error(`Expected ${KANKEN_COLUMNS} fields, got ${fields.length}: ${line}`)
+      }
+      const [page, char_id, entry_id, kanji, image, form, level, kanjipedia, merge, display, notes] = fields
+      const exceptions = [merge, display].filter(value => value !== '').join('; ')
+      return {
+        page: parseInt(page),
+        char_id,
+        entry_id,
+        kanji: empty_to_null(kanji),
+        image: empty_to_null(image),
+        form,
+        level,
+        rank: kanken_rank(level),
+        kanjipedia: empty_to_null(kanjipedia),
+        exceptions: empty_to_null(exceptions),
+        notes: empty_to_null(notes),
+      }
+    })
+}
+
 const extract_parts_from_kanji = unicode => {
   let hex = unicode.toString(16).padStart(5, '0')
   let svg = fs.readFileSync(`kanjivg/kanji/${hex}.svg`, 'utf8')
@@ -1092,6 +1135,8 @@ module.exports = {
   move_related,
   lapse_cards,
   parse_kanjidic,
+  parse_kanken,
+  kanken_rank,
   extract_parts_from_kanji,
   show_parts_of_kanji,
   target_word,
