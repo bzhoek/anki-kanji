@@ -9,3 +9,5 @@ html/*.html
 .devenv*
 devenv.local.nix
 .direnv
+DECK-CHANGES.md
+backup/
