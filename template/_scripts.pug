@@ -6,12 +6,11 @@ script.
   })
 
   Array.from(document.getElementsByTagName("article")).forEach(async tag => {
-    const source = tag.getAttribute("src") + '?' + Date.now();
-    console.log(source);
-    const response = await fetch(source);
-    const htmlText = await response.text();
-    console.log(htmlText);
-    tag.innerHTML = htmlText;
+    const source = `_${tag.textContent}.html?` + Date.now();
+    console.log("fetch", source);
+    fetch(source)
+      .then(rsp => rsp.text())
+      .then(text => tag.innerHTML = text);
   })
 
   function replaceText(query, regex, replacement) {
