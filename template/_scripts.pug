@@ -26,12 +26,13 @@ script.
     const EXTENSIONS = "\\u3400-\\u4DBF"; // cjk extensions a
     const KANJI = "\\u4E00-\\u9FFF"; // cjk unified ideographs
     const FULL_HALF = "\\uFF00-\\uFFEF"; // (full-half)
-    const KANJA = `${RADICALS}${KANA}${EXTENSIONS}${KANJI}${FULL_HALF}`;
+    const SUPPLEMENT = "\\u{20000}-\\u{2FFFF}"; // cjk unified ideographs extensions b-f, needs the u flag
+    const KANJA = `${RADICALS}${KANA}${EXTENSIONS}${KANJI}${FULL_HALF}${SUPPLEMENT}`;
     const WS = "(?:\\s|&nbsp;)+";
     const SYMBOLS = "◈◇◆▣□■△⨹⧊▲⨀⏜▬⧨⨺DCNFSHRX";
 
     // highlight kanji after bold words
-    const terms = new RegExp(`(<b>[${LATIN}]+</b>)${WS}([${KANJA}]+)`, 'gi')
+    const terms = new RegExp(`(<b>[${LATIN}]+</b>)${WS}([${KANJA}]+)`, 'giu')
     replaceText(".notes", terms, "<b>$1</b>&nbsp;<span class='part'>$2</span>")
     // highlight kanji in details
     const kanja = new RegExp(`([${KANJI}${KANA}]+)`, 'gi')
