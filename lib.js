@@ -94,7 +94,7 @@ const colorize = async (unicode, color_fn) => {
     }
 
     for (const [key, value] of Object.entries(node.attributes)) {
-      if (!key.startsWith('kvg:') && key !== 'style') {
+      if (!key.startsWith('kvg:') && key !== 'xmlns:kvg' && key !== 'style') {
         svg += ` ${key}="${value}"`
       }
     }
@@ -1049,8 +1049,9 @@ const extract_parts_from_kanji = unicode => {
   let svg = fs.readFileSync(`kanjivg/kanji/${hex}.svg`, 'utf8')
 
   let doc = new parser().parseFromString(svg, 'text/xml');
-  let nodes = xpath.select("//*[@position]", doc);
-  let elements = nodes.map(node => xpath.select1("@element", node));
+  // KanjiVG changed the kvg namespace URI from http://kanjivg.tagaini.net to https://kanjivg.tagaini.net/
+  let nodes = xpath.select("//*[@*[local-name()='position']]", doc);
+  let elements = nodes.map(node => xpath.select1("@*[local-name()='element']", node));
   let filtered = elements.filter(Boolean);
   return filtered.map(node => node.nodeValue);
 };
