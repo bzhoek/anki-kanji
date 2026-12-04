@@ -779,6 +779,9 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
     let json = JSON.parse(row.info)
     kanken_tags(kanji).then(tags => colorize(unicode, style_color).then(async (svg) => {
       let parts = extract_parts_from_kanji(unicode).join('')
+      // A kun note is the kanji used as a word on its own, so only kun readings without okurigana apply
+      let standalone = json.hiragana.filter(reading => !reading.includes('.'))
+      let kana = model === "kun" ? (standalone.length ? standalone : json.hiragana) : json.katakana
       let add = {
         "note": {
           "deckName": "0-Inbox",
@@ -786,7 +789,7 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
           "fields": {
             "meaning": json.meanings.join(', '),
             "kanji": kanji,
-            "kana": json.katakana.join(', '),
+            "kana": kana.join(', '),
             "details": json.meanings.join(', ') + '\n' + json.hiragana.join(', '),
             "strokes": css_style + svg,
             "notes": parts
