@@ -94,7 +94,7 @@ const colorize = async (unicode, color_fn) => {
     }
 
     for (const [key, value] of Object.entries(node.attributes)) {
-      if (!key.startsWith('kvg:') && key !== 'style') {
+      if (!key.startsWith('kvg:') && key !== 'xmlns:kvg' && key !== 'style') {
         svg += ` ${key}="${value}"`
       }
     }
@@ -779,6 +779,9 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
     let json = JSON.parse(row.info)
     kanken_tags(kanji).then(tags => colorize(unicode, style_color).then(async (svg) => {
       let parts = extract_parts_from_kanji(unicode).join('')
+      // A kun note is the kanji used as a word on its own, so only kun readings without okurigana apply
+      let standalone = json.hiragana.filter(reading => !reading.includes('.'))
+      let kana = model === "kun" ? (standalone.length ? standalone : json.hiragana) : json.katakana
       let add = {
         "note": {
           "deckName": "0-Inbox",
@@ -786,7 +789,7 @@ const add_kanji_with_reading_and_meaning = (kanji, model = "kanji") => {
           "fields": {
             "meaning": json.meanings.join(', '),
             "kanji": kanji,
-            "kana": json.katakana.join(', '),
+            "kana": kana.join(', '),
             "details": json.meanings.join(', ') + '\n' + json.hiragana.join(', '),
             "strokes": css_style + svg,
             "notes": parts
@@ -937,8 +940,11 @@ async function only_note(query, result) {
 }
 
 async function first_note(result) {
-  let id = result[0];
-  return await note_info(id);
+  // AnkiConnect rejects notesInfo for an undefined id instead of returning an empty note
+  if (result.length === 0) {
+    return {};
+  }
+  return await note_info(result[0]);
 }
 
 const find_kanji = async (kanji, select) =>
@@ -1049,8 +1055,9 @@ const extract_parts_from_kanji = unicode => {
   let svg = fs.readFileSync(`kanjivg/kanji/${hex}.svg`, 'utf8')
 
   let doc = new parser().parseFromString(svg, 'text/xml');
-  let nodes = xpath.select("//*[@position]", doc);
-  let elements = nodes.map(node => xpath.select1("@element", node));
+  // KanjiVG changed the kvg namespace URI from http://kanjivg.tagaini.net to https://kanjivg.tagaini.net/
+  let nodes = xpath.select("//*[@*[local-name()='position']]", doc);
+  let elements = nodes.map(node => xpath.select1("@*[local-name()='element']", node));
   let filtered = elements.filter(Boolean);
   return filtered.map(node => node.nodeValue);
 };
