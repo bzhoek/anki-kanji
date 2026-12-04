@@ -22,6 +22,7 @@ const {
 const {
   html_from_templates
 } = require("./templates");
+const {promote_kanji, promote_words, uncovered_kanji} = require("./decks");
 
 let cli = new Command()
 cli.name('anki')
@@ -192,6 +193,23 @@ cli.command('svg')
   .argument('<output>', 'kanji')
   .description('Show SVG for kanji')
   .action(async (kanji, output) => await raw_svg(kanji, output))
+
+cli.command('promote')
+  .argument('<count>', 'number of kanji')
+  .option('--level <level>', 'only kanji of this Kanken level, e.g. 7 or 準2')
+  .option('--dry-run', 'list the kanji without moving them')
+  .description('Move the most frequent kanji from the out-of-level writing deck to the writing deck')
+  .action((count, options) => promote_kanji(count, options))
+
+cli.command('promote-words')
+  .option('--dry-run', 'list the words without moving them')
+  .description('Move hear-write words whose kanji are all writable to the in-level deck')
+  .action((options) => promote_words(options))
+
+cli.command('uncovered')
+  .argument('<level>', 'Kanken level, e.g. 7 or 準2')
+  .description('List kanji of a Kanken level without an active writing card, by frequency')
+  .action((level) => uncovered_kanji(level))
 
 cli.command('template')
   .description('Generate card templates from pug files')
