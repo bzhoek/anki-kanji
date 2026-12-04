@@ -937,8 +937,11 @@ async function only_note(query, result) {
 }
 
 async function first_note(result) {
-  let id = result[0];
-  return await note_info(id);
+  // AnkiConnect rejects notesInfo for an undefined id instead of returning an empty note
+  if (result.length === 0) {
+    return {};
+  }
+  return await note_info(result[0]);
 }
 
 const find_kanji = async (kanji, select) =>
